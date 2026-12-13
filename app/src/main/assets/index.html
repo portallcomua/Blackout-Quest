@@ -1,354 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#050709">
-<title>Блекаут-Квест: Сатиричні Пригоди</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#172b3a">
+<title>Blackout-Quest 1.0.0</title>
 <style>
-  * { box-sizing: border-box; }
-  body { background:#0a0c10; color:#33ff33; font-family:'Courier New',monospace; margin:0; padding:10px; display:flex; justify-content:center; min-height:100vh; }
-  #game { max-width:600px; width:100%; border:2px solid #33ff33; padding:12px; background:#050709; align-self:flex-start; }
-  #top-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#102010; padding:8px; border:1px dashed #33ff33; margin-bottom:10px; font-size:13px; }
-  #status { min-width:0; overflow-wrap:anywhere; }
-  #menu-btn { width:auto; flex:0 0 auto; padding:6px 10px; margin:0; font-size:13px; background:#050709; border:1px solid #33ff33; color:#33ff33; font-weight:bold; }
-  #scene-img { width:100%; min-height:170px; border:1px solid #33ff33; margin-bottom:10px; background:#11161d; display:flex; align-items:center; justify-content:center; color:#7ee787; text-align:center; padding:10px; font-weight:bold; overflow-wrap:anywhere; }
-  #text { line-height:1.45; margin-bottom:16px; min-height:85px; font-size:15px; white-space:pre-wrap; }
-  button { display:block; width:100%; background:#0d1117; color:#33ff33; border:1px solid #33ff33; padding:11px; margin-bottom:8px; font-family:inherit; font-size:14px; text-align:left; cursor:pointer; overflow-wrap:anywhere; }
-  button:active, button:hover { background:#33ff33; color:#050709; font-weight:bold; }
-  button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
-  .death { color:#ff5555; border-color:#ff5555; }
-  .good { color:#ffd700; }
-  #modal { display:none; position:fixed; inset:0; width:100%; height:100%; background:rgba(0,0,0,.94); z-index:100; padding:15px; overflow-y:auto; }
-  .modal-box { max-width:560px; margin:0 auto; border:2px solid #33ff33; background:#050709; padding:15px; }
-  .save-item { border:1px solid #226622; padding:8px; margin-bottom:8px; background:#0b130b; overflow-wrap:anywhere; }
-  .save-actions { display:flex; gap:8px; margin-top:6px; }
-  .save-actions button { margin:0; text-align:center; padding:7px; font-size:13px; }
-  .btn-danger { border-color:#ff5555; color:#ff5555; }
-  .btn-danger:active { background:#ff5555; color:#000; }
-  .muted { color:#8b949e; font-size:12px; }
-  @media (max-width:380px) { body { padding:5px; } #game { padding:8px; } #top-bar { font-size:12px; } button { font-size:13px; } }
+:root{--ink:#263747;--cream:#fff7df;--gold:#ffc857;--green:#347a55;--blue:#3e7594;--red:#c94c4c}
+*{box-sizing:border-box}body{margin:0;background:#172b3a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+#app{width:min(100%,760px);min-height:100vh;margin:auto;background:var(--cream);display:flex;flex-direction:column;box-shadow:0 0 35px #0008}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;background:#203c4d;color:#fff}
+.brand{font-weight:900;letter-spacing:.3px}.version{font-size:11px;opacity:.7}.head-actions{display:flex;gap:7px}
+.small-btn{border:1px solid #ffffff70;border-radius:12px;background:#31576a;color:#fff;padding:8px 10px;font-weight:700}
+#hud{padding:9px 13px;background:#e9d9ae;display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:750}
+#hero-status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
+#scene-card{position:relative;border:3px solid #29495b;border-radius:18px;overflow:hidden;background:#8ac4d0;min-height:235px;box-shadow:0 4px 0 #b9a77d}
+#scene-art{width:100%;height:250px;display:block;background:#8ac4d0}
+.scene-label{position:absolute;left:10px;top:10px;background:#fff0c9eF;border:2px solid #29495b;border-radius:12px;padding:5px 10px;font-size:12px;font-weight:900}
+#story{background:#fffdf4;border:2px solid #e4d5ad;border-radius:15px;padding:13px;line-height:1.48;font-size:15px;min-height:80px}
+#story strong{color:#9b512e}
+#choices{display:grid;grid-template-columns:1fr;gap:8px}
+.choice{border:2px solid #34566a;border-radius:14px;background:#fff;color:#203c4d;padding:12px 13px;text-align:left;font-weight:750;box-shadow:0 3px 0 #c9b98e;min-height:48px}
+.choice:active{transform:translateY(2px);box-shadow:0 1px 0 #c9b98e;background:#fff0c9}
+.choice.secondary{background:#eaf3e8;border-color:#4d805d}
+.choice:disabled{opacity:.45}
+#bottom{padding:10px 13px 15px;background:#e9d9ae}
+#inventory{display:flex;gap:7px;overflow-x:auto;padding:3px 0 8px;min-height:36px}
+.item{white-space:nowrap;border:1px solid #b99b5c;background:#fff8e8;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:750}
+.item.empty{opacity:.6}
+#bottom-note{text-align:center;font-size:11px;color:#53636b}
+#overlay{display:none;position:fixed;inset:0;background:#091722c9;z-index:10;padding:14px;overflow:auto}
+.panel{width:min(100%,560px);margin:6vh auto 20px;background:#fff7df;border:3px solid #29495b;border-radius:20px;padding:16px;box-shadow:0 12px 35px #0006}
+.panel h2{margin:0 0 12px;color:#203c4d}.panel p{line-height:1.4}
+.panel-btn{width:100%;border:2px solid #34566a;border-radius:12px;background:#fff;padding:11px;margin:5px 0;text-align:left;font-weight:750;color:#203c4d}
+.panel-btn.danger{border-color:#b84b4b;color:#a33131}
+.save-row{background:#f4ead0;border-radius:12px;padding:10px;margin:8px 0}.save-row small{display:block;color:#64717a;margin:3px 0 7px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero-card{border:2px solid #34566a;border-radius:14px;padding:10px;background:#fff;text-align:center;color:#203c4d;font-weight:800}
+.hero-card .face{font-size:38px;display:block;margin-bottom:4px}
+.hero-card.active{background:#e1f1dc;border-color:#398052}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203c4d;color:white;border-radius:20px;padding:10px 16px;z-index:20;display:none;max-width:90%;text-align:center}
+@media(min-width:600px){main{padding:17px}#scene-art{height:310px}#scene-card{min-height:310px}.choice{font-size:15px}}
 </style>
 </head>
 <body>
-<div id="game">
-  <div id="top-bar">
-    <div id="status">Герой: Не обрано<br>Інвентар: Порожньо</div>
-    <button id="menu-btn" type="button" onclick="openMenu()">⚙️ Меню</button>
-  </div>
-  <div id="scene-img">[16-BIT PIXEL ART]</div>
-  <div id="text"></div>
-  <div id="choices"></div>
+<div id="app">
+<header><div><div class="brand">🎮 BLACKOUT-QUEST</div><div class="version">Комедійна пригода · версія 1.0.0</div></div><div class="head-actions"><button class="small-btn" onclick="openCharacters()">🎭 Герой</button><button class="small-btn" onclick="openMenu()">☰ Меню</button></div></header>
+<div id="hud"><div id="hero-status">Герой: ще не обраний</div><div id="location-status">Пригода починається</div></div>
+<main>
+<section id="scene-card"><div class="scene-label" id="scene-label">Нова пригода</div><svg id="scene-art" viewBox="0 0 700 330" role="img" aria-label="Мальована сцена пригоди"></svg></section>
+<div id="story" aria-live="polite"></div>
+<div id="choices"></div>
+</main>
+<div id="bottom"><div id="inventory"><span class="item empty">Інвентар поки порожній</span></div><div id="bottom-note">Торкнися варіанта дії — і пригода піде своїм шляхом!</div></div>
 </div>
-
-<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal-box">
-    <h3 id="modal-title" style="margin-top:0;">⚙️ НАЛАШТУВАННЯ ТА ЗБЕРЕЖЕННЯ</h3>
-    <button type="button" onclick="saveCurrentGame()">💾 Зберегти поточний момент</button>
-    <button type="button" onclick="restartGame()">🔄 Почати спочатку</button>
-    <button type="button" class="btn-danger" onclick="exitGame()">🚪 Вийти з гри</button>
-    <button type="button" onclick="closeMenu()" style="text-align:center;background:#102010;">✖ Закрити меню</button>
-    <hr style="border-color:#226622;margin:15px 0;">
-    <h4>📂 Збережені варіанти (натисніть, щоб продовжити):</h4>
-    <div id="saves-list"></div>
-    <p class="muted">Збереження зберігаються на цьому пристрої.</p>
-  </div>
-</div>
-
+<div id="overlay" role="dialog" aria-modal="true"><div class="panel"><div id="panel-content"></div></div></div>
+<div id="toast" role="status"></div>
 <script>
 'use strict';
-
-const SAVE_KEY = 'vinyk_quest_saves_v1';
-const MAX_SAVES = 20;
-
-let state = {
-  sceneId: 'start',
-  heroId: '',
-  heroName: '',
-  inventory: [],
-  flags: {}
+const SAVE_KEY='blackout_quest_saves_v1',AUTO_KEY='blackout_quest_auto_v1',MAX_SAVES=15;
+const heroes=[
+{id:'vynnyk',name:'Олег Винник',face:'🎤',role:'Співак і майстер ефектного виходу',skill:'Піснею може відволікти будь-кого.',item:'Золотий мікрофон'},
+{id:'zelia',name:'Зеля',face:'🎭',role:'Президент, який завжди щось вигадає',skill:'Уміє домовлятися, навіть коли сам усе заплутав.',item:'Селфі-палиця'},
+{id:'galya',name:'Баба Галя',face:'👵',role:'Господиня двору й головний розум району',skill:'Знає всі секрети та має потрібну річ.',item:'Пиріжки'},
+{id:'villain',name:'Хуйло',face:'🕶️',role:'Самопроголошений геній підступних планів',skill:'Його хитрощі смішно провалюються.',item:'Папка секретних планів'}
+];
+const sceneData={
+yard:{title:'Двір Баби Галі',sky:'#8bd0df',ground:'#78a85e',building:'#f0c47b',thing:'Будинок, тин, яблуня та старенька лавка',text:'У містечку раптово зникло світло. Баба Галя саме збиралася пити чай, але її чарівний чайник зник! Без нього вечір не той. Треба з’ясувати, куди він подівся.',choices:[
+['Поговорити з Бабою Галею','galya_talk'],
+['Оглянути дивні сліди біля хвіртки','tracks'],
+['Зазирнути до сараю','shed'],
+['Піти до крамниці','shop']
+]},
+galya_talk:{title:'Розмова з Бабою Галею',sky:'#9bd4e2',ground:'#78a85e',building:'#f0c47b',thing:'Баба Галя стоїть біля хвіртки',text:'— Чайник сам не втече! — каже Баба Галя. — Хтось крутився біля сараю. А ти, внучку, спершу руки помий, тоді й поговоримо!',choices:[
+['Допомогти Бабі Галі знайти окуляри','tracks','secondary'],
+['Запропонувати пиріжок','galya_pie','secondary'],
+['Розпитати про сусіда з дивною валізою','tracks']
+]},
+tracks:{title:'Таємничі сліди',sky:'#9bd4e2',ground:'#78a85e',building:'#e7bd77',thing:'На землі ведуть сліди великих черевиків',text:'Сліди ведуть до сараю, але біля тину лежить загублена гайка. Хтось тягнув щось важке. Може, це слід від чайника? Навряд чи чайник носить чоботи.',choices:[
+['Підібрати блискучу гайку','get_bolt'],
+['Піти слідами до сараю','shed'],
+['Повернутися до Баби Галі','galya_talk']
+]},
+shed:{title:'Сарай із сюрпризом',sky:'#83bfd0',ground:'#66975a',building:'#a96e45',thing:'Дерев’яний сарай, двері трохи прочинені',text:'У сараї пахне яблуками та мастилом. На полиці — ліхтарик, старий подовжувач і порожня коробка з написом «Секретний план». За дверима хтось чхнув.',choices:[
+['Забрати ліхтарик','get_torch'],
+['Оглянути коробку','box'],
+['Покликати того, хто чхнув','villain_arrives'],
+['Повернутися у двір','yard']
+]},
+shop:{title:'Крамниця біля зупинки',sky:'#9bd4e2',ground:'#80a85d',building:'#d88e59',thing:'Маленька крамниця з яскравою вивіскою',text:'Продавчиня каже, що бачила дивного гостя з валізою. Він купив три батарейки, лимон і дуже багато скотчу. «Пішов до старої водонапірної вежі», — додає вона.',choices:[
+['Купити батарейки (потрібна гайка для обміну)','batteries'],
+['Піти до водонапірної вежі','tower'],
+['Повернутися у двір','yard']
+]},
+box:{title:'Коробка секретного плану',sky:'#83bfd0',ground:'#66975a',building:'#a96e45',thing:'Коробка, з якої стирчить папірець',text:'На папірці намальовано чайник, антену й стрілку до водонапірної вежі. Унизу підпис: «Операція Великий Чай». Почерк дуже самовпевнений.',choices:[
+['Забрати папірець із планом','get_map'],
+['Піти до вежі','tower'],
+['Покликати підозрілого гостя','villain_arrives']
+]},
+villain_arrives:{title:'Несподіваний гість',sky:'#8bbecb',ground:'#719c5b',building:'#a96e45',thing:'З-за сараю визирає персонаж у темних окулярах',text:'З-за дверей виходить Хуйло з порожньою коробкою. — Це не я! Я взагалі тут випадково! — каже він, хоча на коробці написано «Чайник Баби Галі».',choices:[
+['Спокійно розпитати його','villain_chat'],
+['Перемкнутися на іншого героя і продовжити','switch_scene'],
+['Піти за ним до вежі','tower']
+]},
+villain_chat:{title:'Допит із пиріжками',sky:'#8bbecb',ground:'#719c5b',building:'#a96e45',thing:'Підозрюваний нервово ховає папірець',text:'— Я хотів зробити найпотужніший у світі чайний саміт! — зізнається він. — Але чайник виявився важчий за мої плани. Він застряг на вежі. І взагалі, це все через протяг!',choices:[
+['Забрати в нього карту','get_map'],
+['Піти рятувати чайник на вежу','tower'],
+['Повернутися до Баби Галі','galya_talk']
+]},
+tower:{title:'Водонапірна вежа',sky:'#8bc9df',ground:'#77a65e',building:'#8d9ca2',thing:'Висока вежа, мотузка звисає з верхнього майданчика',text:'На верхівці вежі застряг чайник. Поруч — мотузка, старий підйомник і табличка «Не смикати». Знизу чути: «Я все контролюю!» — але ніхто не вірить.',choices:[
+['Використати ліхтарик і оглянути підйомник','tower_light'],
+['Попросити Винника заспівати, щоб відволікти','tower_song'],
+['Попросити Зелю домовитися з черговим','tower_talk'],
+['Покликати Бабу Галю — вона знає, як тут усе влаштовано','tower_galya'],
+['Смикнути мотузку щосили','tower_fail'],
+['Повернутися у двір','yard']
+]},
+ending:{title:'Чай буде!',sky:'#f5d58d',ground:'#78a85e',building:'#f0c47b',thing:'Усі герої біля столу з чаєм та пиріжками',text:'Чайник урятовано! Баба Галя накрила стіл, усі помирилися, а Хуйло спробував урочисто відкрити чайний саміт — та заплутався у власній стрічці й упав у кущі. Вечір урятовано!',choices:[
+['Пограти ще раз з іншими рішеннями','restart'],
+['Продовжити гуляти містечком','yard']
+]},
+tower_fail:{title:'Ой, не ту мотузку!',sky:'#9bbdd0',ground:'#789b5a',building:'#8d9ca2',thing:'Підйомник кумедно обернувся навколо вежі',text:'Мотузка смикнулася, підйомник закрутився, а чайник приземлився просто в кошик із білизною. Ніхто не постраждав, але тепер білизна пахне чаєм. Спробуй інший спосіб!',choices:[
+['Спробувати з ліхтариком','tower_light'],
+['Покликати Бабу Галю','tower_galya'],
+['Повернутися у двір','yard']
+]}
 };
-
-const scenes = {
-  start: {
-    title: "Вибір персонажа",
-    img: "ВИБІР ГЕРОЯ: ХТО ВРЯТУЄ ЦЕЙ ДЕНЬ?",
-    text: "Київ, вечір п'ятниці. Світло зникло, зв'язок ледь ловить, а попереду ще дістатися додому. Кого обираєте?",
-    choices: [
-      { text: "1. Рома Вінник (Блудний Вовк) — мікрофон і шарм", action: () => setHero("vynnyk", "Рома Вінник", ["Золотий мікрофон", "Інгалятор"], "metro") },
-      { text: "2. Дід Бульбаш-Бункерний — червона валізка і стільчик", action: () => setHero("ded", "Дід Бункерний", ["Червона валізка", "Складний стільчик"], "metro") },
-      { text: "3. Вова Залізний — нескінченна кава і фронталка", action: () => setHero("vova", "Вова Залізний", ["Смартфон", "Американо"], "metro") },
-      { text: "4. Сержант Богдан — тактичний планшет і повістки", action: () => setHero("tck", "Сержант Богдан", ["Планшет", "Пачка повісток"], "metro") },
-      { text: "5. Баба Галя (Свята Людина) — кравчучка і пиріжки", action: () => setHero("galya", "Баба Галя", ["Кравчучка", "Гарячі пиріжки"], "metro") }
-    ]
-  },
-  metro: {
-    title: "Підземний перехід метро",
-    img: "ТЕМНИЙ ПЕРЕХІД МЕТРО. ЗЛИЙ ТУРНІКЕТ І ОХОРОНЕЦЬ",
-    text: "Шлях перекрито. Охоронець Петро куняє на стільці, а турнікет блимає червоним. Ваші дії визначать, як до вас поставляться далі!",
-    choices: [
-      { text: "Перестрибнути турнікет з розбігу", next: "death_jump" },
-      { text: "Прокрастися тихо, поки Петро спить (Гілка хитрості)", setFlag: "sneaked_metro", next: "bunker_entrance" },
-      { text: "Заспівати у мікрофон «Ніно» для Петра (Гілка слави)", reqHero: "vynnyk", setFlag: "petro_friend", addItem: "Ліхтарик Петра", next: "bunker_entrance" },
-      { text: "Прочитати турнікету лекцію про печенігів (Гілка нудьги)", reqHero: "ded", setFlag: "broke_turnstile", next: "bunker_entrance" },
-      { text: "Записати вечірнє звернення до перехожих (Гілка хайпу)", reqHero: "vova", setFlag: "crowd_support", next: "bunker_entrance" },
-      { text: "Виписати турнікету повістку на ВЛК (Гілка страху)", reqHero: "tck", setFlag: "tck_fame", next: "bunker_entrance" },
-      { text: "Пригостити Петра пиріжком з вишнею (Гілка добра)", reqHero: "galya", setFlag: "petro_friend", addItem: "Ключ від Пункту Незламності", next: "bunker_entrance" }
-    ]
-  },
-  death_jump: {
-    title: "Game Over: Турнікет",
-    img: "GAME OVER: ГРАВІТАЦІЯ ПЕРЕМОГЛА",
-    text: "Ви зачепилися штанами за турнікет і повисли вниз головою. Охоронець Петро прокинувся, зняв вас для TikTok і пішов пити чай.",
-    style: "death",
-    choices: [
-      { text: "📂 Завантажити збереження", action: () => openMenu() },
-      { text: "↻ Почати спочатку", action: () => restartGame() }
-    ]
-  },
-  bunker_entrance: {
-    title: "Вхід у Пункт Незламності",
-    img: "НАМЕТ «ПУНКТ НЕЗЛАМНОСТІ» БІЛЯ ВИХОДУ",
-    text: "Ви вийшли на вулицю. Навкруги темрява, лише гуде генератор біля намету «Пункт Незламності». Біля входу чергує волонтер. Що робитимете?",
-    choices: [
-      { text: "Відімкнути службовий вхід ключем від Петра", reqItem: "Ключ від Пункту Незламності", next: "ending_vip" },
-      { text: "Посвітити ліхтариком Петра та привітатися від його імені", reqItem: "Ліхтарик Петра", next: "ending_vip" },
-      { text: "Зайти з натовпом фанатів, які несли вас із метро", reqFlag: "crowd_support", next: "ending_vip" },
-      { text: "Зайти мовчки в капюшоні, поки охорона відволіклася", reqFlag: "sneaked_metro", next: "ending_ninja" },
-      { text: "Постукати в намет із суворим виглядом і планшетом", reqFlag: "tck_fame", next: "ending_empty" },
-      { text: "Спробувати пояснити волонтеру про «історичний прохід»", reqFlag: "broke_turnstile", next: "death_lecture" },
-      { text: "Просто попроситися погрітися без козирів", next: "ending_normal" }
-    ]
-  },
-  ending_vip: {
-    title: "Фінал: Почесний гість",
-    img: "ФІНАЛ №1: ЧАЙ, ПЕЧИВО І РОЗЕТКА БІЛЯ ГЕНЕРАТОРА",
-    text: "Вас зустріли як рідного! Отримали місце біля обігрівача, безлімітний Starlink і гарячий чай. Справжній тріумф!",
-    style: "good",
-    choices: [{ text: "🔄 Спробувати іншу гілку сюжету", action: () => restartGame() }]
-  },
-  ending_ninja: {
-    title: "Фінал: Тінь Хрещатика",
-    img: "ФІНАЛ №2: ЗАРЯДКА НА 100% У КУТКУ",
-    text: "Ніхто навіть не помітив, як ви прослизнули всередину, тихо зарядили телефон до 100% і зникли в темряві. Стелс-проходження!",
-    style: "good",
-    choices: [{ text: "🔄 Спробувати іншу гілку сюжету", action: () => restartGame() }]
-  },
-  ending_empty: {
-    title: "Фінал: Раптова порожнеча",
-    img: "ФІНАЛ №3: НАМЕТ МИТТЄВО СПОРОЖНІВ",
-    text: "Щойно ви зазирнули в намет з планшетом, усі чоловіки всередині згадали, що забули вимкнути праску вдома, і зникли за 3 секунди. Весь чай дістався вам!",
-    style: "good",
-    choices: [{ text: "🔄 Спробувати іншу гілку сюжету", action: () => restartGame() }]
-  },
-  ending_normal: {
-    title: "Фінал: В черзі до подовжувача",
-    img: "ФІНАЛ №4: 18-Й У ЧЕРЗІ НА ПІДЗАРЯДКУ",
-    text: "Вас впустили, але вільних розеток вже немає. Доведеться чекати своєї черги до ранку.",
-    choices: [{ text: "🔄 Спробувати іншу гілку сюжету", action: () => restartGame() }]
-  },
-  death_lecture: {
-    title: "Game Over: Занадто нудно",
-    img: "GAME OVER: ГЕНЕРАТОР ЗАГЛУХ ВІД НУДЬГИ",
-    text: "На 20-й хвилині вашої лекції заглох навіть дизельний генератор, а волонтери винесли вас за межі району.",
-    style: "death",
-    choices: [
-      { text: "📂 Завантажити збереження", action: () => openMenu() },
-      { text: "↻ Почати спочатку", action: () => restartGame() }
-    ]
-  }
-};
-
-function setHero(id, name, items, nextScene) {
-  state = { sceneId: nextScene, heroId: id, heroName: name, inventory: [...items], flags: {} };
-  render(nextScene);
+let state={scene:'yard',hero:'',inventory:[],flags:{},visited:[],chapter:1};
+function el(id){return document.getElementById(id)}
+function escapeText(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function svgScene(scene){
+ const d=sceneData[scene]||sceneData.yard;
+ const hero=heroes.find(h=>h.id===state.hero)||heroes[0];
+ const isTower=scene.indexOf('tower')===0;
+ const isShed=['shed','box','villain_arrives','villain_chat'].includes(scene);
+ const isShop=scene==='shop';
+ const house=isTower?'<rect x="470" y="60" width="90" height="190" rx="12" fill="#8d9ca2" stroke="#29495b" stroke-width="7"/><path d="M470 85h90M470 125h90M470 165h90M470 205h90" stroke="#d7e2df" stroke-width="7"/><path d="M515 60V25" stroke="#29495b" stroke-width="8"/>':isShed?'<rect x="420" y="105" width="190" height="140" fill="#a96e45" stroke="#70452e" stroke-width="8"/><path d="M405 110L515 35 625 110Z" fill="#bd8252" stroke="#70452e" stroke-width="8"/><rect x="485" y="145" width="55" height="100" fill="#60422f"/>':isShop?'<rect x="405" y="100" width="205" height="145" fill="#d88e59" stroke="#70452e" stroke-width="8"/><path d="M390 105L505 35 625 105Z" fill="#c85d4c" stroke="#70452e" stroke-width="8"/><rect x="445" y="130" width="120" height="38" rx="7" fill="#fff0c9"/><text x="505" y="156" text-anchor="middle" font-size="23" font-weight="900" fill="#34566a">КРАМНИЦЯ</text>':'<rect x="420" y="95" width="200" height="150" fill="'+d.building+'" stroke="#704f38" stroke-width="8"/><path d="M400 100L520 25 640 100Z" fill="#b9654e" stroke="#704f38" stroke-width="8"/><rect x="495" y="155" width="52" height="90" fill="#78503a"/><rect x="445" y="125" width="35" height="35" fill="#d9f4ee" stroke="#704f38" stroke-width="5"/>';
+ const charSvg='<g transform="translate(245 170)"><ellipse cx="0" cy="108" rx="57" ry="12" fill="#344b3d" opacity=".25"/><path d="M-37 45Q-48 80-40 106L40 106Q48 78 37 45Z" fill="'+(hero.id==='galya'?'#a64d7b':hero.id==='villain'?'#354354':hero.id==='zelia'?'#397c62':'#3d6fa0')+'" stroke="#263747" stroke-width="5"/><circle cx="0" cy="18" r="37" fill="#f1bd91" stroke="#263747" stroke-width="5"/><path d="M-37 10Q-28-32 9-23Q39-18 37 11Q16-4-4-5Q-22 1-37 10" fill="'+(hero.id==='galya'?'#eee2d2':'#4b342d')+'" stroke="#263747" stroke-width="4"/><circle cx="-13" cy="18" r="4" fill="#263747"/><circle cx="13" cy="18" r="4" fill="#263747"/><path d="M-10 34Q0 42 11 33" fill="none" stroke="#8c4538" stroke-width="4" stroke-linecap="round"/><path d="M-34 65L-62 94M34 65L62 94" stroke="#263747" stroke-width="10" stroke-linecap="round"/></g>';
+ const props='<g opacity=".95"><circle cx="90" cy="62" r="30" fill="#fff1b8"/><path d="M0 250Q120 190 250 250T700 240V330H0Z" fill="'+d.ground+'"/><path d="M25 250q20-75 40 0m15 0q25-95 50 0m-35-10q20-45 42 0" stroke="#477b4a" stroke-width="9" fill="none"/><path d="M0 280Q170 255 320 282T700 275" stroke="#b7a06c" stroke-width="16" fill="none"/></g>';
+ const second=scene==='villain_arrives'||scene==='villain_chat'?'<g transform="translate(120 180)"><circle r="31" fill="#efbd8f" stroke="#263747" stroke-width="5"/><path d="M-31-3Q0-44 31-3L25 8H-25Z" fill="#273544"/><rect x="-28" y="0" width="56" height="13" rx="6" fill="#172b3a"/><path d="M-30 35L-43 95H43L30 35Z" fill="#36485b" stroke="#263747" stroke-width="5"/></g>':'';
+ return '<rect width="700" height="330" fill="'+d.sky+'"/>'+props+house+second+charSvg+'<g transform="translate(40 286)"><rect width="300" height="29" rx="14" fill="#fff4d9" stroke="#29495b" stroke-width="3"/><text x="150" y="20" text-anchor="middle" font-size="14" font-weight="900" fill="#29495b">'+escapeText(hero.name)+'</text></g>';
 }
-
-function choiceIsAvailable(choice) {
-  if (choice.reqHero && state.heroId !== choice.reqHero) return false;
-  if (choice.reqItem && !state.inventory.includes(choice.reqItem)) return false;
-  if (choice.reqFlag && !state.flags[choice.reqFlag]) return false;
-  return true;
+function render(sceneId,autosave=true){
+ if(!sceneData[sceneId])sceneId='yard';state.scene=sceneId;
+ const s=sceneData[sceneId];el('scene-label').textContent=s.title;el('scene-art').innerHTML=svgScene(sceneId);
+ el('story').textContent=s.text;el('hero-status').textContent='Герой: '+(heroes.find(h=>h.id===state.hero)?.name||'не обраний')+' · 🎒 '+state.inventory.length+' предметів';
+ el('location-status').textContent=s.title;renderInventory();
+ const wrap=el('choices');wrap.replaceChildren();
+ s.choices.forEach(([label,action,kind])=>{const b=document.createElement('button');b.className='choice '+(kind||'');b.textContent=label;b.addEventListener('click',()=>act(action));wrap.appendChild(b)});
+ if(autosave&&state.hero)saveAuto();
 }
-
-function render(sceneId) {
-  const scene = scenes[sceneId];
-  if (!scene) {
-    document.getElementById('text').textContent = 'Помилка: сцену не знайдено. Повертаємося на початок.';
-    document.getElementById('choices').innerHTML = '';
-    state.sceneId = 'start';
-    return;
-  }
-  state.sceneId = sceneId;
-  document.getElementById('status').innerHTML =
-    'Герой: <b>' + escapeHtml(state.heroName || 'Не обрано') + '</b><br>Інвентар: ' +
-    escapeHtml(state.inventory.join(', ') || 'Порожньо');
-  document.getElementById('scene-img').textContent = scene.img;
-  const textEl = document.getElementById('text');
-  textEl.textContent = scene.text;
-  textEl.className = scene.style || '';
-
-  const choicesEl = document.getElementById('choices');
-  choicesEl.replaceChildren();
-  scene.choices.filter(choiceIsAvailable).forEach(choice => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = choice.text;
-    button.addEventListener('click', () => handleChoice(choice));
-    choicesEl.appendChild(button);
-  });
+function renderInventory(){const box=el('inventory');box.replaceChildren();if(!state.inventory.length){const x=document.createElement('span');x.className='item empty';x.textContent='Інвентар поки порожній';box.append(x);return}state.inventory.forEach(it=>{const x=document.createElement('span');x.className='item';x.textContent='🎒 '+it;box.append(x)})}
+function addItem(item){if(!state.inventory.includes(item)){state.inventory.push(item);toast('Знайдено: '+item)}}
+function act(action){
+ switch(action){
+ case'galya_talk':state.flags.metGalya=true;break;
+ case'galya_pie':addItem('Пиріжки Баби Галі');state.flags.galyaTrust=true;break;
+ case'get_bolt':addItem('Блискуча гайка');state.flags.bolt=true;break;
+ case'get_torch':addItem('Ліхтарик');state.flags.torch=true;break;
+ case'get_map':addItem('Карта Операції Великий Чай');state.flags.map=true;break;
+ case'batteries':if(state.inventory.includes('Блискуча гайка')){state.inventory=state.inventory.filter(x=>x!=='Блискуча гайка');addItem('Батарейки');state.flags.batteries=true}else{toast('Продавчиня просить щось на обмін — знайди гайку у дворі!');return}break;
+ case'villain_arrives':state.flags.villainSeen=true;break;
+ case'villain_chat':state.flags.villainConfessed=true;break;
+ case'tower_light':if(!state.inventory.includes('Ліхтарик')&&!state.inventory.includes('Батарейки')){toast('Темнувато! Спершу знайди ліхтарик у сараї.');return}state.flags.towerSolved=true;render('ending');return;
+ case'tower_song':if(state.hero!=='vynnyk'){toast('Цей трюк доступний, якщо граєш за Олега Винника. Перемкни героя!');return}state.flags.towerSolved=true;render('ending');return;
+ case'tower_talk':if(state.hero!=='zelia'){toast('Спробуй перемкнутися на Зелю.');return}state.flags.towerSolved=true;render('ending');return;
+ case'tower_galya':if(state.hero!=='galya'){toast('Бабі Галі видніше! Перемкнися на неї.');return}state.flags.towerSolved=true;render('ending');return;
+ case'tower_fail':render('tower_fail');return;
+ case'switch_scene':openCharacters();return;
+ case'restart':restartGame();return;
+ }
+ const routes={get_bolt:'tracks',get_torch:'shed',get_map:'box',batteries:'shop'};
+ const next=routes[action]||({galya_talk:'galya_talk',galya_pie:'galya_talk',villain_arrives:'villain_arrives',villain_chat:'villain_chat'}[action]);
+ if(next)render(next);else if(action==='yard')render('yard');else if(action==='shed')render('shed');else if(action==='shop')render('shop');else if(action==='tracks')render('tracks');else if(action==='box')render('box');else if(action==='tower')render('tower');
 }
-
-function handleChoice(choice) {
-  if (typeof choice.action === 'function') {
-    choice.action();
-    return;
-  }
-  if (choice.setFlag) state.flags[choice.setFlag] = true;
-  if (choice.addItem && !state.inventory.includes(choice.addItem)) state.inventory.push(choice.addItem);
-  if (choice.next) render(choice.next);
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  })[char]);
-}
-
-function readSaves() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(item =>
-      item && typeof item.id === 'string' && item.state &&
-      typeof item.state.sceneId === 'string' && scenes[item.state.sceneId]
-    ) : [];
-  } catch (error) {
-    console.warn('Не вдалося прочитати збереження:', error);
-    return [];
-  }
-}
-
-function writeSaves(saves) {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(saves.slice(0, MAX_SAVES)));
-    return true;
-  } catch (error) {
-    alert('Не вдалося зберегти гру. Перевірте вільне місце або налаштування сховища.');
-    console.error('Помилка збереження:', error);
-    return false;
-  }
-}
-
-function saveCurrentGame() {
-  const saves = readSaves();
-  const snapshot = JSON.parse(JSON.stringify(state));
-  saves.unshift({
-    id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 8),
-    createdAt: new Date().toISOString(),
-    state: snapshot
-  });
-  if (saves.length > MAX_SAVES) saves.length = MAX_SAVES;
-  if (writeSaves(saves)) {
-    renderSavesList();
-    alert('Гру збережено!');
-  }
-}
-
-function loadGame(saveId) {
-  const save = readSaves().find(item => item.id === saveId);
-  if (!save) {
-    alert('Збереження не знайдено.');
-    renderSavesList();
-    return;
-  }
-  state = {
-    sceneId: save.state.sceneId,
-    heroId: save.state.heroId || '',
-    heroName: save.state.heroName || '',
-    inventory: Array.isArray(save.state.inventory) ? save.state.inventory : [],
-    flags: save.state.flags && typeof save.state.flags === 'object' ? save.state.flags : {}
-  };
-  closeMenu();
-  render(state.sceneId);
-}
-
-function deleteSave(saveId) {
-  const saves = readSaves().filter(item => item.id !== saveId);
-  writeSaves(saves);
-  renderSavesList();
-}
-
-function renderSavesList() {
-  const list = document.getElementById('saves-list');
-  list.replaceChildren();
-  const saves = readSaves();
-  if (!saves.length) {
-    const empty = document.createElement('p');
-    empty.className = 'muted';
-    empty.textContent = 'Поки що немає збережених ігор.';
-    list.appendChild(empty);
-    return;
-  }
-  saves.forEach(save => {
-    const item = document.createElement('div');
-    item.className = 'save-item';
-    const info = document.createElement('div');
-    const date = new Date(save.createdAt);
-    const dateText = Number.isNaN(date.getTime()) ? 'Дата невідома' : date.toLocaleString('uk-UA');
-    info.textContent = (save.state.heroName || 'Герой не обраний') + ' — ' +
-      (scenes[save.state.sceneId] ? scenes[save.state.sceneId].title : save.state.sceneId) +
-      ' · ' + dateText;
-    const actions = document.createElement('div');
-    actions.className = 'save-actions';
-    const load = document.createElement('button');
-    load.type = 'button';
-    load.textContent = '▶ Продовжити';
-    load.addEventListener('click', () => loadGame(save.id));
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.className = 'btn-danger';
-    remove.textContent = '✖ Видалити';
-    remove.addEventListener('click', () => {
-      if (confirm('Видалити це збереження?')) deleteSave(save.id);
-    });
-    actions.append(load, remove);
-    item.append(info, actions);
-    list.appendChild(item);
-  });
-}
-
-function openMenu() {
-  renderSavesList();
-  document.getElementById('modal').style.display = 'block';
-}
-
-function closeMenu() {
-  document.getElementById('modal').style.display = 'none';
-}
-
-function restartGame() {
-  closeMenu();
-  state = { sceneId: 'start', heroId: '', heroName: '', inventory: [], flags: {} };
-  render('start');
-}
-
-function exitGame() {
-  if (window.Android && typeof window.Android.closeApp === 'function') {
-    window.Android.closeApp();
-  } else {
-    document.getElementById('modal').style.display = 'none';
-    document.getElementById('game').innerHTML =
-      '<h2>Гру завершено</h2><p>Ви можете закрити додаток кнопкою «Назад» або через список додатків.</p>';
-  }
-}
-
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && document.getElementById('modal').style.display === 'block') closeMenu();
-});
-
-render('start');
+function begin(heroId){state={scene:'yard',hero:heroId,inventory:[heroes.find(h=>h.id===heroId).item],flags:{},visited:[],chapter:1};closePanel();render('yard');toast('Пригода почалася!');}
+function openCharacters(){const current=state.hero;let out='<h2>🎭 Обери персонажа</h2><p>Можна перемикатися просто під час пригоди. Локація, предмети й сюжет залишаться з тобою.</p><div class="hero-grid">';heroes.forEach(h=>{out+='<button class="hero-card '+(h.id===current?'active':'')+'" onclick="selectHero(\''+h.id+'\')"><span class="face">'+h.face+'</span>'+h.name+'<small style="display:block;font-weight:500;margin-top:4px">'+h.skill+'</small></button>'});out+='</div><button class="panel-btn" onclick="closePanel()">Повернутися до гри</button>';showPanel(out)}
+function selectHero(id){if(!state.hero){begin(id);return}state.hero=id;closePanel();render(state.scene);toast('Тепер ти граєш за '+heroes.find(h=>h.id===id).name+'!')}
+function openMenu(){const saves=readSaves();let out='<h2>☰ Меню пригоди</h2><button class="panel-btn" onclick="saveGame()">💾 Зберегти цей момент</button><button class="panel-btn" onclick="openCharacters()">🎭 Змінити персонажа</button><button class="panel-btn" onclick="restartGame()">🔄 Почати нову гру</button><h3>📂 Мої збереження</h3>';if(!saves.length)out+='<p>Збережень поки немає. Можна зберегти гру будь-коли.</p>';saves.forEach(s=>{out+='<div class="save-row"><b>'+escapeText(heroes.find(h=>h.id===s.state.hero)?.name||'Герой')+' — '+escapeText(sceneData[s.state.scene]?.title||s.state.scene)+'</b><small>'+new Date(s.date).toLocaleString('uk-UA')+'</small><button class="panel-btn" onclick="loadGame(\''+s.id+'\')">▶ Продовжити звідси</button><button class="panel-btn danger" onclick="deleteSave(\''+s.id+'\')">Видалити</button></div>'});out+='<button class="panel-btn" onclick="closePanel()">Повернутися до гри</button>';showPanel(out)}
+function showPanel(html){el('panel-content').innerHTML=html;el('overlay').style.display='block'}
+function closePanel(){el('overlay').style.display='none'}
+function readSaves(){try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
+function saveGame(){const saves=readSaves();saves.unshift({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))});localStorage.setItem(SAVE_KEY,JSON.stringify(saves.slice(0,MAX_SAVES)));toast('Гру збережено!');openMenu()}
+function saveAuto(){try{localStorage.setItem(AUTO_KEY,JSON.stringify({date:new Date().toISOString(),state:state}))}catch(e){}}
+function loadGame(id){const s=readSaves().find(x=>x.id===id);if(!s)return;state=s.state;closePanel();render(state.scene,false);toast('Збереження завантажено!')}
+function deleteSave(id){localStorage.setItem(SAVE_KEY,JSON.stringify(readSaves().filter(s=>s.id!==id)));openMenu()}
+function restartGame(){if(!confirm('Почати нову гру? Поточний прогрес залишиться у збереженнях.'))return;state={scene:'yard',hero:'',inventory:[],flags:{},visited:[],chapter:1};showPanel('<h2>Нова пригода!</h2><p>Хто сьогодні розплутуватиме таємницю зниклого чайника?</p><div class="hero-grid">'+heroes.map(h=>'<button class="hero-card" onclick="begin(\''+h.id+'\')"><span class="face">'+h.face+'</span>'+h.name+'</button>').join('')+'</div>')}
+function toast(msg){el('toast').textContent=msg;el('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el('toast').style.display='none',2200)}
+function startScreen(){const auto=(()=>{try{return JSON.parse(localStorage.getItem(AUTO_KEY)||'null')}catch(e){return null}})();let out='<h2>🌙 Blackout-Quest</h2><p><b>Зник чайник Баби Галі!</b> Маленьке містечко, велика пригода й купа кумедних неприємностей. Рішення змінюють події. Тут можна досліджувати, збирати речі та міняти героя на ходу.</p>';if(auto&&auto.state&&auto.state.hero)out+='<button class="panel-btn" onclick="state='+JSON.stringify(auto.state).replace(/</g,'\\u003c')+';closePanel();render(state.scene,false)">▶ Продовжити останню гру</button>';out+='<button class="panel-btn" onclick="restartGame()">🎮 Нова гра</button><button class="panel-btn" onclick="openMenu()">📂 Збереження</button>';showPanel(out)}
+el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+startScreen();
 </script>
 </body>
 </html>
