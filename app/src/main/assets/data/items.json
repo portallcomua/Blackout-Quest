@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "items": [
+    {
+      "id": "flashlight_body",
+      "name": "Корпус ліхтарика",
+      "description": "Старий, але міцний корпус."
+    },
+    {
+      "id": "battery",
+      "name": "Батарейки",
+      "description": "Дві майже нові батарейки."
+    },
+    {
+      "id": "flashlight",
+      "name": "Робочий ліхтарик",
+      "combines": [
+        "flashlight_body+battery"
+      ]
+    },
+    {
+      "id": "nut",
+      "name": "Гайка",
+      "description": "Важка шестигранна гайка."
+    },
+    {
+      "id": "blue_tape",
+      "name": "Синя ізоляційна стрічка"
+    },
+    {
+      "id": "rope",
+      "name": "Мотузка"
+    },
+    {
+      "id": "hook",
+      "name": "Гачок"
+    },
+    {
+      "id": "pie",
+      "name": "Пиріжок Баби Галі"
+    },
+    {
+      "id": "pepper",
+      "name": "Гострий перець"
+    },
+    {
+      "id": "plan",
+      "name": "План місцевості"
+    },
+    {
+      "id": "loupe",
+      "name": "Лупа"
+    },
+    {
+      "id": "teapot",
+      "name": "Зниклий чайник"
+    }
+  ],
+  "combinations": [
+    {
+      "with": [
+        "flashlight_body",
+        "battery"
+      ],
+      "result": "flashlight",
+      "hint": "Зібрати робочий ліхтарик"
+    },
+    {
+      "with": [
+        "nut",
+        "blue_tape"
+      ],
+      "result": "marked_nut",
+      "hint": "Зробити гайку помітною"
+    },
+    {
+      "with": [
+        "rope",
+        "hook"
+      ],
+      "result": "grappling_rope",
+      "hint": "Зібрати мотузку з гачком"
+    },
+    {
+      "with": [
+        "pie",
+        "pepper"
+      ],
+      "result": "spicy_pie",
+      "hint": "Пиріжок із сюрпризом"
+    },
+    {
+      "with": [
+        "plan",
+        "loupe"
+      ],
+      "result": "marked_plan",
+      "hint": "Роздивитися дрібні позначки"
+    }
+  ],
+  "invalidCombinationResponses": [
+    "Гайка не їстівна. Навіть якщо дуже голодний.",
+    "Це не той рецепт, який схвалила б Баба Галя.",
+    "Предмети не сумісні. Вони навіть не привіталися.",
+    "Зеля пропонує не змішувати все підряд."
+  ]
+}
