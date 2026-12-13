@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#172b3a">
-<title>Blackout-Quest 1.0.2</title>
+<title>Blackout-Quest 1.0.5</title>
 <style>
 :root{--ink:#263747;--cream:#fff7df;--gold:#ffc857;--green:#347a55;--blue:#3e7594;--red:#c94c4c}
 *{box-sizing:border-box}body{margin:0;background:#172b3a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -43,6 +43,17 @@ main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
 .hero-card.active{background:#e1f1dc;border-color:#398052}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203c4d;color:white;border-radius:20px;padding:10px 16px;z-index:20;display:none;max-width:90%;text-align:center}
 @media(min-width:600px){main{padding:17px}#scene-art{height:310px}#scene-card{min-height:310px}.choice{font-size:15px}}
+
+#world-layer{position:absolute;inset:0;pointer-events:none}
+.hotspot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:5px;max-width:42%;border:2px solid #29495b;border-radius:15px;background:#fff5dceF;color:#203c4d;padding:5px 8px;font-size:12px;font-weight:850;box-shadow:0 3px 0 #9a865d;white-space:normal;text-align:left}
+.hotspot:active{transform:translate(-50%,-45%);background:#ffe39a}
+.hotspot-icon{font-size:20px;line-height:1}
+#hero-sprite{transition:transform .42s ease;transform-box:fill-box;transform-origin:center}
+#world-hint{border:1px dashed #b99b5c;border-radius:12px;background:#fff8e8;padding:9px 11px;font-size:13px;line-height:1.4;color:#42545c}
+#move-pad{display:flex;justify-content:center;gap:9px;margin-top:8px}
+#move-pad button{width:48px;height:42px;border:2px solid #34566a;border-radius:12px;background:#eaf3e8;color:#203c4d;font-weight:900;font-size:18px;box-shadow:0 2px 0 #b9a77d}
+#move-pad button:active{transform:translateY(2px)}
+#choices{display:none}
 </style>
 </head>
 <body>
@@ -50,11 +61,11 @@ main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
 <header><div><div class="brand">🎮 BLACKOUT-QUEST</div><div class="version">Комедійна пригода · версія 1.0.2</div></div><div class="head-actions"><button class="small-btn" onclick="openCharacters()">🎭 Герой</button><button class="small-btn" onclick="openMenu()">☰ Меню</button></div></header>
 <div id="hud"><div id="hero-status">Герой: ще не обраний</div><div id="location-status">Пригода починається</div></div>
 <main>
-<section id="scene-card"><div class="scene-label" id="scene-label">Нова пригода</div><svg id="scene-art" viewBox="0 0 700 330" role="img" aria-label="Мальована сцена пригоди"></svg></section>
+<section id="scene-card"><div class="scene-label" id="scene-label">Нова пригода</div><svg id="scene-art" viewBox="0 0 700 330" role="img" aria-label="Мальована сцена пригоди"></svg><div id="world-layer"></div></section>
 <div id="story" aria-live="polite"></div>
-<div id="choices"></div>
+<div id="world-hint" aria-live="polite">Досліджуй локацію та шукай підказки.</div><div id="move-pad"><button onclick="moveHero(-5,0)" aria-label="Ліворуч">◀</button><button onclick="moveHero(0,-5)" aria-label="Вгору">▲</button><button onclick="moveHero(0,5)" aria-label="Вниз">▼</button><button onclick="moveHero(5,0)" aria-label="Праворуч">▶</button></div>
 </main>
-<div id="bottom"><div id="inventory"><span class="item empty">Інвентар поки порожній</span></div><div id="bottom-note">Торкнися варіанта дії — і пригода піде своїм шляхом!</div></div>
+<div id="bottom"><div id="inventory"><span class="item empty">Інвентар поки порожній</span></div><div id="bottom-note">Ходи локацією, оглядай предмети та взаємодій із персонажами.</div></div>
 </div>
 <div id="overlay" role="dialog" aria-modal="true"><div class="panel"><div id="panel-content"></div></div></div>
 <div id="toast" role="status"></div>
@@ -139,19 +150,60 @@ function svgScene(scene){
  const isShed=['shed','box','villain_arrives','villain_chat'].includes(scene);
  const isShop=scene==='shop';
  const house=isTower?'<rect x="470" y="60" width="90" height="190" rx="12" fill="#8d9ca2" stroke="#29495b" stroke-width="7"/><path d="M470 85h90M470 125h90M470 165h90M470 205h90" stroke="#d7e2df" stroke-width="7"/><path d="M515 60V25" stroke="#29495b" stroke-width="8"/>':isShed?'<rect x="420" y="105" width="190" height="140" fill="#a96e45" stroke="#70452e" stroke-width="8"/><path d="M405 110L515 35 625 110Z" fill="#bd8252" stroke="#70452e" stroke-width="8"/><rect x="485" y="145" width="55" height="100" fill="#60422f"/>':isShop?'<rect x="405" y="100" width="205" height="145" fill="#d88e59" stroke="#70452e" stroke-width="8"/><path d="M390 105L505 35 625 105Z" fill="#c85d4c" stroke="#70452e" stroke-width="8"/><rect x="445" y="130" width="120" height="38" rx="7" fill="#fff0c9"/><text x="505" y="156" text-anchor="middle" font-size="23" font-weight="900" fill="#34566a">КРАМНИЦЯ</text>':'<rect x="420" y="95" width="200" height="150" fill="'+d.building+'" stroke="#704f38" stroke-width="8"/><path d="M400 100L520 25 640 100Z" fill="#b9654e" stroke="#704f38" stroke-width="8"/><rect x="495" y="155" width="52" height="90" fill="#78503a"/><rect x="445" y="125" width="35" height="35" fill="#d9f4ee" stroke="#704f38" stroke-width="5"/>';
- const charSvg='<g transform="translate(245 170)"><ellipse cx="0" cy="108" rx="57" ry="12" fill="#344b3d" opacity=".25"/><path d="M-37 45Q-48 80-40 106L40 106Q48 78 37 45Z" fill="'+(hero.id==='galya'?'#a64d7b':hero.id==='villain'?'#354354':hero.id==='zelia'?'#397c62':'#3d6fa0')+'" stroke="#263747" stroke-width="5"/><circle cx="0" cy="18" r="37" fill="#f1bd91" stroke="#263747" stroke-width="5"/><path d="M-37 10Q-28-32 9-23Q39-18 37 11Q16-4-4-5Q-22 1-37 10" fill="'+(hero.id==='galya'?'#eee2d2':'#4b342d')+'" stroke="#263747" stroke-width="4"/><circle cx="-13" cy="18" r="4" fill="#263747"/><circle cx="13" cy="18" r="4" fill="#263747"/><path d="M-10 34Q0 42 11 33" fill="none" stroke="#8c4538" stroke-width="4" stroke-linecap="round"/><path d="M-34 65L-62 94M34 65L62 94" stroke="#263747" stroke-width="10" stroke-linecap="round"/></g>';
+ const charSvg='<g id="hero-sprite" transform="translate(245 170)"><ellipse cx="0" cy="108" rx="57" ry="12" fill="#344b3d" opacity=".25"/><path d="M-37 45Q-48 80-40 106L40 106Q48 78 37 45Z" fill="'+(hero.id==='galya'?'#a64d7b':hero.id==='villain'?'#354354':hero.id==='zelia'?'#397c62':'#3d6fa0')+'" stroke="#263747" stroke-width="5"/><circle cx="0" cy="18" r="37" fill="#f1bd91" stroke="#263747" stroke-width="5"/><path d="M-37 10Q-28-32 9-23Q39-18 37 11Q16-4-4-5Q-22 1-37 10" fill="'+(hero.id==='galya'?'#eee2d2':'#4b342d')+'" stroke="#263747" stroke-width="4"/><circle cx="-13" cy="18" r="4" fill="#263747"/><circle cx="13" cy="18" r="4" fill="#263747"/><path d="M-10 34Q0 42 11 33" fill="none" stroke="#8c4538" stroke-width="4" stroke-linecap="round"/><path d="M-34 65L-62 94M34 65L62 94" stroke="#263747" stroke-width="10" stroke-linecap="round"/></g>';
  const props='<g opacity=".95"><circle cx="90" cy="62" r="30" fill="#fff1b8"/><path d="M0 250Q120 190 250 250T700 240V330H0Z" fill="'+d.ground+'"/><path d="M25 250q20-75 40 0m15 0q25-95 50 0m-35-10q20-45 42 0" stroke="#477b4a" stroke-width="9" fill="none"/><path d="M0 280Q170 255 320 282T700 275" stroke="#b7a06c" stroke-width="16" fill="none"/></g>';
  const second=scene==='villain_arrives'||scene==='villain_chat'?'<g transform="translate(120 180)"><circle r="31" fill="#efbd8f" stroke="#263747" stroke-width="5"/><path d="M-31-3Q0-44 31-3L25 8H-25Z" fill="#273544"/><rect x="-28" y="0" width="56" height="13" rx="6" fill="#172b3a"/><path d="M-30 35L-43 95H43L30 35Z" fill="#36485b" stroke="#263747" stroke-width="5"/></g>':'';
  return '<rect width="700" height="330" fill="'+d.sky+'"/>'+props+house+second+charSvg+'<g transform="translate(40 286)"><rect width="300" height="29" rx="14" fill="#fff4d9" stroke="#29495b" stroke-width="3"/><text x="150" y="20" text-anchor="middle" font-size="14" font-weight="900" fill="#29495b">'+escapeText(hero.name)+'</text></g>';
 }
 function render(sceneId,autosave=true){
  if(!sceneData[sceneId])sceneId='yard';state.scene=sceneId;
+ if(!state.player)state.player={x:35,y:65};
  const s=sceneData[sceneId];el('scene-label').textContent=s.title;el('scene-art').innerHTML=svgScene(sceneId);
  el('story').textContent=s.text;el('hero-status').textContent='Герой: '+(heroes.find(h=>h.id===state.hero)?.name||'не обраний')+' · 🎒 '+state.inventory.length+' предметів';
- el('location-status').textContent=s.title;renderInventory();
- const wrap=el('choices');wrap.replaceChildren();
- s.choices.forEach(([label,action,kind,requiredHero])=>{if(requiredHero&&requiredHero!==state.hero)return;const b=document.createElement('button');b.className='choice '+(kind||'');b.textContent=label;b.addEventListener('click',()=>act(action));wrap.appendChild(b)});
+ el('location-status').textContent=s.title;renderInventory();renderWorld();
  if(autosave&&state.hero)saveAuto();
+}
+function hotspotTitle(label){
+ return label.replace(/^(Поговорити з|Оглянути|Зазирнути до|Піти до|Підібрати|Забрати|Покликати|Запропонувати|Розпитати про|Повернутися до|Повернутися у|Використати|Попросити|Смикнути|Купити|Спокійно розпитати|Допомогти|Піти слідами|Забрати в нього)\\s*/i,'').replace(/[.!?]+$/,'');
+}
+function renderWorld(){
+ const layer=el('world-layer');layer.replaceChildren();
+ const choices=(sceneData[state.scene]?.choices||[]);
+ const positions=[[18,56],[47,43],[76,57],[28,78],[67,78],[86,35],[50,22]];
+ choices.forEach(([label,action,kind,requiredHero],i)=>{
+  if(requiredHero&&requiredHero!==state.hero)return;
+  const p=positions[i%positions.length],b=document.createElement('button');
+  b.className='hotspot';b.style.left=p[0]+'%';b.style.top=p[1]+'%';
+  const name=hotspotTitle(label);
+  b.innerHTML='<span class="hotspot-icon">'+hotspotIcon(name)+'</span><span>'+escapeText(name)+'</span>';
+  b.addEventListener('click',()=>walkAndInteract(p[0],p[1],action));
+  layer.appendChild(b);
+ });
+ const player=state.player||{x:35,y:65};
+ const sprite=el('hero-sprite');
+ if(sprite){sprite.style.transform='translate('+(player.x*7-245)+'px,'+(player.y*3.3-170)+'px)';}
+ el('world-hint').textContent='Досліджуй локацію: натискай на предмети й персонажів. Герой підійде до об’єкта, а тоді взаємодіє з ним.';
+}
+function hotspotIcon(name){
+ const n=name.toLowerCase();
+ if(n.includes('гал'))return '👵';if(n.includes('слід'))return '👣';if(n.includes('сарай')||n.includes('короб'))return '🛖';
+ if(n.includes('крам')||n.includes('батар'))return '🏪';if(n.includes('веж'))return '🗼';if(n.includes('мотуз'))return '🪢';
+ if(n.includes('ліхтар'))return '🔦';if(n.includes('гайк'))return '🔩';if(n.includes('план')||n.includes('карт'))return '🗺️';
+ if(n.includes('винник')||n.includes('спів'))return '🎤';if(n.includes('зеля')||n.includes('домов'))return '🎭';
+ if(n.includes('хуйло')||n.includes('кноп'))return '🕶️';if(n.includes('чай'))return '🫖';return '🔎';
+}
+function walkAndInteract(x,y,action){
+ state.player={x,y};const sprite=el('hero-sprite');
+ if(sprite)sprite.style.transform='translate('+(x*7-245)+'px,'+(y*3.3-170)+'px)';
+ el('world-hint').textContent='Підходимо до об’єкта…';
+ window.setTimeout(()=>act(action),420);
+}
+function moveHero(dx,dy){
+ const p=state.player||{x:35,y:65};
+ state.player={x:Math.max(8,Math.min(92,p.x+dx)),y:Math.max(25,Math.min(84,p.y+dy))};
+ const sprite=el('hero-sprite');
+ if(sprite)sprite.style.transform='translate('+(state.player.x*7-245)+'px,'+(state.player.y*3.3-170)+'px)';
+ saveAuto();
 }
 function renderInventory(){const box=el('inventory');box.replaceChildren();if(!state.inventory.length){const x=document.createElement('span');x.className='item empty';x.textContent='Інвентар поки порожній';box.append(x);return}state.inventory.forEach(it=>{const x=document.createElement('button');x.type='button';x.className='item';x.textContent='🎒 '+it;x.title='Торкнися, щоб використати';x.addEventListener('click',()=>useItem(it));box.append(x)})}
 function useItem(item){if((item==='Ліхтарик'||item==='Батарейки')&&['tower','tower_fail'].includes(state.scene)){state.flags.towerSolved=true;toast(item+' допомогли запустити підйомник!');render('ending');return}if(item==='Золотий мікрофон'&&state.hero==='vynnyk'&&['tower','tower_fail'].includes(state.scene)){state.flags.towerSolved=true;render('ending');return}if(item==='Селфі-палиця'&&state.hero==='zelia'&&['tower','tower_fail'].includes(state.scene)){state.flags.towerSolved=true;render('ending');return}if(item==='Пиріжки'&&state.hero==='galya'){state.flags.galyaTrust=true;toast('Пиріжки додали всім гарного настрою!');if(state.scene==='galya_talk')render('tracks');else saveAuto();return}if(item==='Карта Операції Великий Чай'){toast('На карті позначена водонапірна вежа.');render('tower');return}if(item==='Блискуча гайка'&&state.scene==='shop'){act('batteries');return}toast('Поки що тут цей предмет не потрібен. Спробуй використати його в іншій локації.')}
@@ -179,7 +231,7 @@ function act(action){
  const next=routes[action]||({galya_talk:'galya_talk',galya_pie:'galya_talk',villain_arrives:'villain_arrives',villain_chat:'villain_chat'}[action]);
  if(next)render(next);else if(action==='yard')render('yard');else if(action==='shed')render('shed');else if(action==='shop')render('shop');else if(action==='tracks')render('tracks');else if(action==='box')render('box');else if(action==='tower')render('tower');
 }
-function begin(heroId){state={scene:'yard',hero:heroId,inventory:[heroes.find(h=>h.id===heroId).item],flags:{},visited:[],chapter:1};closePanel();render('yard');toast('Пригода почалася!');}
+function begin(heroId){state={scene:'yard',hero:heroId,inventory:[heroes.find(h=>h.id===heroId).item],flags:{},visited:[],player:{x:35,y:65},chapter:1};closePanel();render('yard');toast('Пригода почалася!');}
 function openCharacters(){const current=state.hero;let out='<h2>🎭 Обери персонажа</h2><p>Можна перемикатися просто під час пригоди. Локація, предмети й сюжет залишаться з тобою.</p><div class="hero-grid">';heroes.forEach(h=>{out+='<button class="hero-card '+(h.id===current?'active':'')+'" onclick="selectHero(\''+h.id+'\')"><span class="face">'+h.face+'</span>'+h.name+'<small style="display:block;font-weight:500;margin-top:4px">'+h.skill+'</small></button>'});out+='</div><button class="panel-btn" onclick="closePanel()">Повернутися до гри</button>';showPanel(out)}
 function selectHero(id){if(!state.hero){begin(id);return}state.hero=id;closePanel();render(state.scene);toast('Тепер ти граєш за '+heroes.find(h=>h.id===id).name+'!')}
 function openMenu(){const saves=readSaves();let out='<h2>☰ Меню пригоди</h2><button class="panel-btn" onclick="saveGame()">💾 Зберегти цей момент</button><button class="panel-btn" onclick="openCharacters()">🎭 Змінити персонажа</button><button class="panel-btn" onclick="restartGame()">🔄 Почати нову гру</button><h3>📂 Мої збереження</h3>';if(!saves.length)out+='<p>Збережень поки немає. Можна зберегти гру будь-коли.</p>';saves.forEach(s=>{out+='<div class="save-row"><b>'+escapeText(heroes.find(h=>h.id===s.state.hero)?.name||'Герой')+' — '+escapeText(sceneData[s.state.scene]?.title||s.state.scene)+'</b><small>'+new Date(s.date).toLocaleString('uk-UA')+'</small><button class="panel-btn" onclick="loadGame(\''+s.id+'\')">▶ Продовжити звідси</button><button class="panel-btn danger" onclick="deleteSave(\''+s.id+'\')">Видалити</button></div>'});out+='<button class="panel-btn" onclick="closePanel()">Повернутися до гри</button>';showPanel(out)}
