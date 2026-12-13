@@ -35,8 +35,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if (window.handleAndroidBack) { window.handleAndroidBack(); }",
+                null
+            );
         } else {
             super.onBackPressed();
         }
