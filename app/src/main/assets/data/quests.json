@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "quests": [
+    {
+      "id": "find_traces",
+      "title": "Сліди біля хвіртки",
+      "solutions": [
+        {
+          "hero": "zelia",
+          "method": "Переконати сусіда розповісти, що він бачив."
+        },
+        {
+          "hero": "galya",
+          "method": "Впізнати відбитки старих чобіт."
+        }
+      ],
+      "funnyFailure": "Хуйло йде навмання і наступає в щойно пофарбовану клумбу.",
+      "requires": [
+        "talk_galya",
+        "inspect_tracks"
+      ],
+      "rewards": [
+        "nut"
+      ]
+    },
+    {
+      "id": "assemble_flashlight",
+      "title": "Світло в сараї",
+      "solutions": [
+        {
+          "method": "Зібрати корпус ліхтарика з батарейками."
+        },
+        {
+          "hero": "galya",
+          "method": "Полагодити старий ліхтарик народним способом."
+        }
+      ],
+      "funnyFailure": "Вінник співає ліхтарику серенаду. Той не світить, але соромиться.",
+      "requires": [
+        "flashlight_body",
+        "battery"
+      ],
+      "rewards": [
+        "flashlight"
+      ]
+    },
+    {
+      "id": "trade_batteries",
+      "title": "Обмін у крамниці",
+      "solutions": [
+        {
+          "hero": "zelia",
+          "method": "Домовитися про чесний обмін."
+        },
+        {
+          "hero": "villain",
+          "method": "Натиснути кнопку з написом «Знижка», отримати батарейки й три непотрібні чеки."
+        }
+      ],
+      "funnyFailure": "Запропонувати гайку як оплату за пиріжок — продавчиня сміється п'ять хвилин.",
+      "requires": [
+        "nut"
+      ],
+      "rewards": [
+        "battery"
+      ]
+    },
+    {
+      "id": "recover_teapot",
+      "title": "Чайник на вежі",
+      "solutions": [
+        {
+          "hero": "vynnyk",
+          "method": "Голосовою вібрацією зрушити чайник."
+        },
+        {
+          "hero": "galya",
+          "method": "Запустити старий ручний підйомник."
+        },
+        {
+          "method": "Відновити живлення й опустити підйомник."
+        }
+      ],
+      "funnyFailure": "Хуйло натискає аварійну кнопку: чайник опускається, зате вмикає сирену на все містечко.",
+      "requires": [
+        "tower_access"
+      ],
+      "rewards": [
+        "teapot"
+      ]
+    }
+  ]
+}
