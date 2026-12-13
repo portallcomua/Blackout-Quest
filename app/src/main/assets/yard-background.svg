@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17284e"/><stop offset=".58" stop-color="#435c85"/><stop offset="1" stop-color="#b1a17b"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#65794f"/><stop offset="1" stop-color="#263d35"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#d6b17a"/><stop offset="1" stop-color="#8e6249"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#62505a"/><stop offset="1" stop-color="#302f43"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#ffe9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffc65b" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1200" height="760" fill="url(#sky)"/>
+<circle cx="930" cy="135" r="78" fill="#ffe5ad"/><circle cx="930" cy="135" r="112" fill="url(#glow)"/>
+<g fill="#fff2cf" opacity=".75"><circle cx="100" cy="90" r="2"/><circle cx="240" cy="145" r="2"/><circle cx="390" cy="68" r="2"/><circle cx="540" cy="130" r="2"/><circle cx="760" cy="65" r="2"/><circle cx="1090" cy="250" r="2"/><circle cx="650" cy="190" r="1.7"/><circle cx="45" cy="250" r="1.7"/></g>
+<path d="M0 390 Q170 260 330 370 T660 340 T1200 350 V760 H0Z" fill="#344b4b"/>
+<g fill="#203b3b"><path d="M0 390l70-170 70 170zM80 390l100-220 95 220zM240 390l85-180 80 180zM610 380l90-190 95 190zM740 380l120-245 115 245zM1030 380l75-190 95 190z"/></g>
+<!-- distant water tower -->
+<g stroke="#303d4d" stroke-width="12" stroke-linejoin="round"><path d="M890 380L930 215M1030 380L990 215M910 300H1010M900 345H1020" fill="none"/><path d="M905 205Q960 180 1015 205L1000 115Q960 88 920 115Z" fill="#64717a"/><path d="M920 116Q960 82 1000 116" fill="none" stroke="#a7a6a0" stroke-width="8"/><path d="M920 150H1000M914 180H1006" stroke="#45525f" stroke-width="5"/></g>
+<rect x="950" y="128" width="20" height="25" rx="3" fill="#ffd36e"/><circle cx="960" cy="140" r="45" fill="url(#glow)"/>
+<!-- ground -->
+<path d="M0 465Q260 420 510 470T1200 450V760H0Z" fill="url(#ground)"/>
+<path d="M0 650Q280 560 560 625T1200 600V760H0Z" fill="#5d6946"/>
+<path d="M410 760Q560 630 740 580Q910 530 1200 560V760Z" fill="#9a8060"/>
+<path d="M455 760Q620 640 770 600Q930 558 1200 582" fill="none" stroke="#d0b18a" stroke-width="9" opacity=".55"/>
+<!-- cottage -->
+<ellipse cx="275" cy="620" rx="300" ry="35" fill="#152c2a" opacity=".5" filter="url(#shadow)"/>
+<path d="M25 385L270 190L520 385V665H25Z" fill="url(#wall)" stroke="#4b3a39" stroke-width="9"/>
+<path d="M-5 395L265 165L550 395L515 418L266 225L30 420Z" fill="url(#roof)" stroke="#282c3b" stroke-width="10"/>
+<path d="M42 365L265 190L490 365" fill="none" stroke="#9b7b78" stroke-width="8"/>
+<path d="M55 405V650M500 405V650" stroke="#76513f" stroke-width="8"/>
+<rect x="85" y="430" width="95" height="110" rx="5" fill="#263a4b" stroke="#493a3b" stroke-width="10"/><rect x="95" y="440" width="75" height="90" fill="#ffc76d"/><path d="M132 440V530M95 485H170" stroke="#634d47" stroke-width="8"/><circle cx="155" cy="490" r="5" fill="#fff1b0"/>
+<rect x="310" y="415" width="118" height="125" rx="5" fill="#25384a" stroke="#59413a" stroke-width="10"/><rect x="320" y="425" width="98" height="105" fill="#ffca70"/><path d="M369 425V530M320 478H418" stroke="#6b5144" stroke-width="8"/>
+<rect x="205" y="465" width="75" height="200" fill="#634331" stroke="#382c31" stroke-width="9"/><path d="M215 475V655M270 475V655" stroke="#a17b54" stroke-width="5"/><circle cx="262" cy="565" r="6" fill="#f3c56d"/>
+<!-- porch lantern -->
+<path d="M72 360V405" stroke="#2d3542" stroke-width="7"/><path d="M55 400H90L84 440H61Z" fill="#38444c" stroke="#202d3b" stroke-width="5"/><path d="M62 407H83V433H62Z" fill="#ffd36e"/><circle cx="72" cy="420" r="55" fill="url(#glow)"/>
+<!-- shed -->
+<path d="M730 410L940 285L1150 410V635H730Z" fill="#76523f" stroke="#392f37" stroke-width="9"/><path d="M700 420L940 260L1180 420L1145 438L940 300L735 438Z" fill="#493b48" stroke="#2d2c3b" stroke-width="9"/>
+<rect x="840" y="450" width="205" height="185" fill="#3a3035" stroke="#2b2934" stroke-width="9"/><path d="M940 455V630M850 455V630M1030 455V630" stroke="#96704e" stroke-width="8"/><path d="M850 485H1030M850 535H1030M850 585H1030" stroke="#604633" stroke-width="5"/>
+<rect x="1090" y="485" width="35" height="75" fill="#d28a42" stroke="#392e35" stroke-width="6"/><circle cx="1107" cy="520" r="7" fill="#f8d68a"/>
+<!-- fence -->
+<path d="M0 540L730 500" stroke="#3c3736" stroke-width="13"/><path d="M0 585L730 545" stroke="#3c3736" stroke-width="13"/><g fill="#8c6549" stroke="#3d3434" stroke-width="6"><path d="M20 515L20 615L48 615L48 510Z"/><path d="M100 510L100 610L128 610L128 505Z"/><path d="M180 505L180 605L208 605L208 500Z"/><path d="M600 485L600 585L628 585L628 480Z"/><path d="M680 480L680 580L708 580L708 475Z"/></g>
+<!-- flowers and shrubs -->
+<g><g fill="#264d39"><ellipse cx="65" cy="685" rx="75" ry="28"/><ellipse cx="680" cy="670" rx="95" ry="32"/><ellipse cx="1110" cy="685" rx="100" ry="38"/></g><g fill="#f2b84e"><circle cx="60" cy="640" r="15"/><circle cx="92" cy="665" r="12"/><circle cx="710" cy="635" r="14"/><circle cx="1090" cy="640" r="16"/></g><g fill="#e97871"><circle cx="45" cy="665" r="8"/><circle cx="735" cy="675" r="9"/><circle cx="1140" cy="660" r="10"/></g><g stroke="#315b3c" stroke-width="7"><path d="M60 655V710M710 650V715M1090 650V720"/></g></g>
+<!-- foreground pumpkins -->
+<g fill="#d77d32" stroke="#77462f" stroke-width="6"><ellipse cx="1015" cy="700" rx="54" ry="42"/><ellipse cx="1070" cy="710" rx="45" ry="34"/><ellipse cx="965" cy="718" rx="38" ry="30"/></g><g stroke="#52643a" stroke-width="9" fill="none"><path d="M1015 660q-10-25 4-32M1070 676q-4-20 8-26M965 688q-5-18 8-22"/></g>
+<!-- warm window glows -->
+<circle cx="132" cy="485" r="80" fill="url(#glow)" opacity=".42"/><circle cx="370" cy="475" r="90" fill="url(#glow)" opacity=".38"/>
+<path d="M0 748Q260 710 490 745T900 735T1200 720" fill="none" stroke="#c5a879" stroke-width="5" opacity=".35"/>
+</svg>
