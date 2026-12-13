@@ -48,7 +48,7 @@ main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
 .hotspot{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;align-items:center;gap:5px;max-width:42%;border:2px solid #29495b;border-radius:15px;background:#fff5dceF;color:#203c4d;padding:5px 8px;font-size:12px;font-weight:850;box-shadow:0 3px 0 #9a865d;white-space:normal;text-align:left}
 .hotspot:active{transform:translate(-50%,-45%);background:#ffe39a}
 .hotspot-icon{font-size:20px;line-height:1}
-#hero-sprite{transition:transform .42s ease;transform-box:fill-box;transform-origin:center}
+#hero-sprite{transition:opacity .15s ease}
 #world-hint{border:1px dashed #b99b5c;border-radius:12px;background:#fff8e8;padding:9px 11px;font-size:13px;line-height:1.4;color:#42545c}
 #move-pad{display:flex;justify-content:center;gap:9px;margin-top:8px}
 #move-pad button{width:48px;height:42px;border:2px solid #34566a;border-radius:12px;background:#eaf3e8;color:#203c4d;font-weight:900;font-size:18px;box-shadow:0 2px 0 #b9a77d}
@@ -181,7 +181,7 @@ function renderWorld(){
  });
  const player=state.player||{x:35,y:65};
  const sprite=el('hero-sprite');
- if(sprite){sprite.style.transform='translate('+(player.x*7-245)+'px,'+(player.y*3.3-170)+'px)';}
+ if(sprite){sprite.setAttribute('transform','translate('+(player.x*7)+' '+(player.y*3.3)+')');}
  el('world-hint').textContent='Досліджуй локацію: натискай на предмети й персонажів. Герой підійде до об’єкта, а тоді взаємодіє з ним.';
 }
 function hotspotIcon(name){
@@ -194,7 +194,7 @@ function hotspotIcon(name){
 }
 function walkAndInteract(x,y,action){
  state.player={x,y};const sprite=el('hero-sprite');
- if(sprite)sprite.style.transform='translate('+(x*7-245)+'px,'+(y*3.3-170)+'px)';
+ if(sprite)sprite.setAttribute('transform','translate('+(x*7)+' '+(y*3.3)+')');
  el('world-hint').textContent='Підходимо до об’єкта…';
  window.setTimeout(()=>act(action),420);
 }
@@ -202,7 +202,7 @@ function moveHero(dx,dy){
  const p=state.player||{x:35,y:65};
  state.player={x:Math.max(8,Math.min(92,p.x+dx)),y:Math.max(25,Math.min(84,p.y+dy))};
  const sprite=el('hero-sprite');
- if(sprite)sprite.style.transform='translate('+(state.player.x*7-245)+'px,'+(state.player.y*3.3-170)+'px)';
+ if(sprite)sprite.setAttribute('transform','translate('+(state.player.x*7)+' '+(state.player.y*3.3)+')');
  saveAuto();
 }
 function renderInventory(){const box=el('inventory');box.replaceChildren();if(!state.inventory.length){const x=document.createElement('span');x.className='item empty';x.textContent='Інвентар поки порожній';box.append(x);return}state.inventory.forEach(it=>{const x=document.createElement('button');x.type='button';x.className='item';x.textContent='🎒 '+it;x.title='Торкнися, щоб використати';x.addEventListener('click',()=>useItem(it));box.append(x)})}
