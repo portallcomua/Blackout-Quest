@@ -10,7 +10,7 @@ const heroes=[{id:'vynnyk',name:'Вінник',face:'🎤',skill:'Голосом
 const locations={
 yard:{name:'Двір Баби Галі',floor:'#83a968',objects:[['galya',-2,1,'Баба Галя','👵'],['tracks',2,2,'Дивні сліди','👣'],['shed',5,-1,'Сарай','🏚️'],['gate',-5,-1,'Хвіртка','🚪']]},
 shed:{name:'Сарай',floor:'#71945e',objects:[['torch',-2,1,'Ліхтарик','🔦'],['box',2,1,'Секретна коробка','📦'],['exit',0,-4,'Вихід у двір','↩️']]},
-shop:{name:'Крамниця',floor:'#91ad70',objects:[['seller',0,1,'Продавчиня','🧑‍🍳'],['batteries',3,0,'Батарейки','🔋'],['exit',-4,-3,'На вулицю','↩️']]},
+shop:{name:'Крамниця',floor:'#91ad70',objects:[['seller',0,1,'Продавчиня','🧑‍🍳'],['batteries',3,0,'Батарейки','🔋'],['towerpath',-3,3,'Стежка до вежі','🗼'],['exit',-4,-3,'На вулицю','↩️']]},
 tower:{name:'Водонапірна вежа',floor:'#809b70',objects:[['lift',0,0,'Старий підйомник','⚙️'],['rope',3,2,'Мотузка','🪢'],['exit',-5,-3,'Назад у містечко','↩️']]}
 };
 let state={hero:'vynnyk',loc:'yard',x:0,y:4,yaw:0,items:[],flags:{},selected:null,story:'Темрява накрила містечко. Баба Галя кличе на допомогу — її чарівний чайник зник!',hints:0};
@@ -44,7 +44,7 @@ const nearest=objs.map(o=>({o,d:Math.hypot(o[1]-state.x,o[2]-state.y)})).sort((a
 function interact(){if(!near){toast('Підійди ближче до предмета або персонажа.');return}const id=near;
 if(id==='galya'){say('— Чайник украв хтось із вежі! Бачила сліди до сараю. І не чіпай мої пиріжки!');state.flags.metGalya=true}
 else if(id==='tracks'){say('Сліди ведуть до сараю. У пилюці блищить гайка.');give('bolt','гайка')}
-else if(id==='shed'||id==='exit'){enter(state.loc==='shed'?'yard':'yard')}
+else if(id==='shed'){enter('shed')}\nelse if(id==='exit'){enter('yard')}\nelse if(id==='gate'){enter('shop')}\nelse if(id==='towerpath'){enter('tower')}
 else if(id==='torch'){give('torch','ліхтарик');say('Ліхтарик ще працює. Диво техніки, пережив три ремонти сараю.')}
 else if(id==='box'){if(!state.flags.map){give('map','план');state.flags.map=true;say('На плані намальована вежа й напис «Операція Великий Чай». Підпис дуже самовпевнений.')}else say('Коробка порожня. Навіть скотчу не залишили.')}
 else if(id==='seller'){say('— Дивний тип купив батарейки й пішов до вежі. За гайку віддам батарейки.');state.flags.seller=true}
