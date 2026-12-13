@@ -44,7 +44,10 @@ const nearest=objs.map(o=>({o,d:Math.hypot(o[1]-state.x,o[2]-state.y)})).sort((a
 function interact(){if(!near){toast('Підійди ближче до предмета або персонажа.');return}const id=near;
 if(id==='galya'){say('— Чайник украв хтось із вежі! Бачила сліди до сараю. І не чіпай мої пиріжки!');state.flags.metGalya=true}
 else if(id==='tracks'){say('Сліди ведуть до сараю. У пилюці блищить гайка.');give('bolt','гайка')}
-else if(id==='shed'){enter('shed')}\nelse if(id==='exit'){enter('yard')}\nelse if(id==='gate'){enter('shop')}\nelse if(id==='towerpath'){enter('tower')}
+else if(id==='shed'){enter('shed')}
+else if(id==='exit'){enter('yard')}
+else if(id==='gate'){enter('shop')}
+else if(id==='towerpath'){enter('tower')}
 else if(id==='torch'){give('torch','ліхтарик');say('Ліхтарик ще працює. Диво техніки, пережив три ремонти сараю.')}
 else if(id==='box'){if(!state.flags.map){give('map','план');state.flags.map=true;say('На плані намальована вежа й напис «Операція Великий Чай». Підпис дуже самовпевнений.')}else say('Коробка порожня. Навіть скотчу не залишили.')}
 else if(id==='seller'){say('— Дивний тип купив батарейки й пішов до вежі. За гайку віддам батарейки.');state.flags.seller=true}
