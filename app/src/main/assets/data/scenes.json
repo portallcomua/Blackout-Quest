@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "acts": [
+    {
+      "id": "act1",
+      "title": "Зниклий чайник",
+      "scenes": [
+        {
+          "id": "yard",
+          "title": "Двір Баби Галі",
+          "exits": [
+            "shed",
+            "shop"
+          ],
+          "quest": "find_traces"
+        },
+        {
+          "id": "shed",
+          "title": "Сарай",
+          "exits": [
+            "yard"
+          ],
+          "quest": "assemble_flashlight"
+        },
+        {
+          "id": "shop",
+          "title": "Крамниця «Свічка»",
+          "exits": [
+            "yard",
+            "water_tower"
+          ],
+          "quest": "trade_batteries"
+        },
+        {
+          "id": "water_tower",
+          "title": "Водонапірна вежа",
+          "exits": [
+            "shop"
+          ],
+          "quest": "recover_teapot"
+        }
+      ]
+    },
+    {
+      "id": "act2",
+      "title": "Під містом",
+      "scenes": [
+        {
+          "id": "collector",
+          "title": "Підземний колектор",
+          "exits": [
+            "rem_dispatch"
+          ],
+          "quest": "find_frog_philosopher"
+        },
+        {
+          "id": "rem_dispatch",
+          "title": "Диспетчерська РЕМ",
+          "exits": [
+            "collector",
+            "teapot_general_staff"
+          ],
+          "quest": "restore_power"
+        },
+        {
+          "id": "teapot_general_staff",
+          "title": "Генштаб Чайника",
+          "exits": [
+            "rem_dispatch"
+          ],
+          "quest": "bypass_robot_turnstile"
+        }
+      ]
+    },
+    {
+      "id": "act3",
+      "title": "Останній вимикач",
+      "scenes": [
+        {
+          "id": "tower_finale",
+          "title": "Вежа: фінал",
+          "exits": [
+            "epilogue"
+          ],
+          "quest": "team_finale"
+        },
+        {
+          "id": "epilogue",
+          "title": "Свято у дворі",
+          "exits": [],
+          "quest": "choose_ending"
+        }
+      ]
+    }
+  ]
+}
