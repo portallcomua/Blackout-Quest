@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#172b3a">
-<title>Blackout-Quest 1.0.0</title>
+<title>Blackout-Quest 1.0.2</title>
 <style>
 :root{--ink:#263747;--cream:#fff7df;--gold:#ffc857;--green:#347a55;--blue:#3e7594;--red:#c94c4c}
 *{box-sizing:border-box}body{margin:0;background:#172b3a;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
@@ -47,7 +47,7 @@ main{padding:12px;display:flex;flex-direction:column;gap:11px;flex:1}
 </head>
 <body>
 <div id="app">
-<header><div><div class="brand">🎮 BLACKOUT-QUEST</div><div class="version">Комедійна пригода · версія 1.0.0</div></div><div class="head-actions"><button class="small-btn" onclick="openCharacters()">🎭 Герой</button><button class="small-btn" onclick="openMenu()">☰ Меню</button></div></header>
+<header><div><div class="brand">🎮 BLACKOUT-QUEST</div><div class="version">Комедійна пригода · версія 1.0.2</div></div><div class="head-actions"><button class="small-btn" onclick="openCharacters()">🎭 Герой</button><button class="small-btn" onclick="openMenu()">☰ Меню</button></div></header>
 <div id="hud"><div id="hero-status">Герой: ще не обраний</div><div id="location-status">Пригода починається</div></div>
 <main>
 <section id="scene-card"><div class="scene-label" id="scene-label">Нова пригода</div><svg id="scene-art" viewBox="0 0 700 330" role="img" aria-label="Мальована сцена пригоди"></svg></section>
@@ -188,7 +188,8 @@ function saveGame(){const saves=readSaves();saves.unshift({id:String(Date.now())
 function saveAuto(){try{localStorage.setItem(AUTO_KEY,JSON.stringify({date:new Date().toISOString(),state:state}))}catch(e){}}
 function loadGame(id){const s=readSaves().find(x=>x.id===id);if(!s)return;state=s.state;closePanel();render(state.scene,false);toast('Збереження завантажено!')}
 function deleteSave(id){localStorage.setItem(SAVE_KEY,JSON.stringify(readSaves().filter(s=>s.id!==id)));openMenu()}
-function restartGame(){if(!confirm('Почати нову гру? Поточний прогрес залишиться у збереженнях.'))return;state={scene:'yard',hero:'',inventory:[],flags:{},visited:[],chapter:1};showPanel('<h2>Нова пригода!</h2><p>Хто сьогодні розплутуватиме таємницю зниклого чайника?</p><div class="hero-grid">'+heroes.map(h=>'<button class="hero-card" onclick="begin(\''+h.id+'\')"><span class="face">'+h.face+'</span>'+h.name+'</button>').join('')+'</div>')}
+function showHeroSelection(){showPanel('<h2>Нова пригода!</h2><p>Хто сьогодні розплутуватиме таємницю зниклого чайника?</p><div class="hero-grid">'+heroes.map(h=>'<button class="hero-card" onclick="begin(\\''+h.id+'\\')"><span class="face">'+h.face+'</span>'+h.name+'</button>').join('')+'</div><button class="panel-btn" onclick="closePanel()">Повернутися</button>')}
+function restartGame(){if(state.hero){showPanel('<h2>Почати спочатку?</h2><p>Поточний прогрес залишиться в збереженнях. Обери нового героя, щоб почати спочатку.</p><button class="panel-btn danger" onclick="showHeroSelection()">Так, почати нову гру</button><button class="panel-btn" onclick="closePanel()">Скасувати</button>');return}showHeroSelection()}
 function toast(msg){el('toast').textContent=msg;el('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el('toast').style.display='none',2200)}
 function continueAuto(){try{const saved=JSON.parse(localStorage.getItem(AUTO_KEY)||'null');if(saved&&saved.state){state=saved.state;closePanel();render(state.scene,false);toast('Продовжуємо з останнього моменту!')}else startScreen()}catch(e){startScreen()}}
 function startScreen(){const auto=(()=>{try{return JSON.parse(localStorage.getItem(AUTO_KEY)||'null')}catch(e){return null}})();let out='<h2>🌙 Blackout-Quest</h2><p><b>Зник чайник Баби Галі!</b> Маленьке містечко, велика пригода й купа кумедних неприємностей. Рішення змінюють події. Тут можна досліджувати, збирати речі та міняти героя на ходу.</p>';if(auto&&auto.state&&auto.state.hero)out+='<button class="panel-btn" onclick="continueAuto()">▶ Продовжити останню гру</button>';out+='<button class="panel-btn" onclick="restartGame()">🎮 Нова гра</button><button class="panel-btn" onclick="openMenu()">📂 Збереження</button>';showPanel(out)}
