@@ -114,7 +114,8 @@ tower:{title:'Водонапірна вежа',sky:'#8bc9df',ground:'#77a65e',bu
 ['Використати ліхтарик і оглянути підйомник','tower_light'],
 ['Попросити Винника заспівати, щоб відволікти','tower_song',null,'vynnyk'],
 ['Попросити Зелю домовитися з черговим','tower_talk',null,'zelia'],
-['Покликати Бабу Галю — вона знає, як тут усе влаштовано','tower_galya'],
+['Покликати Бабу Галю — вона знає, як тут усе влаштовано','tower_galya',null,'galya'],
+['Попросити Хуйла натиснути свою секретну кнопку','tower_villain',null,'villain'],
 ['Смикнути мотузку щосили','tower_fail'],
 ['Повернутися у двір','yard']
 ]},
@@ -184,17 +185,18 @@ function openMenu(){const saves=readSaves();let out='<h2>☰ Меню приго
 function showPanel(html){el('panel-content').innerHTML=html;el('overlay').style.display='block'}
 function closePanel(){el('overlay').style.display='none'}
 function readSaves(){try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}}
-function saveGame(){const saves=readSaves();saves.unshift({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))});localStorage.setItem(SAVE_KEY,JSON.stringify(saves.slice(0,MAX_SAVES)));toast('Гру збережено!');openMenu()}
-function saveAuto(){try{localStorage.setItem(AUTO_KEY,JSON.stringify({date:new Date().toISOString(),state:state}))}catch(e){}}
-function loadGame(id){const s=readSaves().find(x=>x.id===id);if(!s)return;state=s.state;closePanel();render(state.scene,false);toast('Збереження завантажено!')}
-function deleteSave(id){localStorage.setItem(SAVE_KEY,JSON.stringify(readSaves().filter(s=>s.id!==id)));openMenu()}
+function saveGame(){if(!state.hero){toast('Спочатку обери героя та почни гру.');return}try{const saves=readSaves();saves.unshift({id:String(Date.now())+'_'+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),state:JSON.parse(JSON.stringify(state))});localStorage.setItem(SAVE_KEY,JSON.stringify(saves.slice(0,MAX_SAVES)));toast('Гру збережено!');openMenu()}catch(e){toast('Не вдалося зберегти гру. Перевір вільне місце на пристрої.')}}
+function saveAuto(){try{localStorage.setItem(AUTO_KEY,JSON.stringify({date:new Date().toISOString(),state:state}))}catch(e){toast('Автозбереження недоступне: пам’ять браузера заповнена.')}}
+function loadGame(id){const s=readSaves().find(x=>x.id===id);if(!s||!s.state||!sceneData[s.state.scene]||!heroes.some(h=>h.id===s.state.hero)){toast('Це збереження пошкоджене або несумісне.');return}state=JSON.parse(JSON.stringify(s.state));closePanel();render(state.scene,false);saveAuto();toast('Збереження завантажено!')}
+function deleteSave(id){try{localStorage.setItem(SAVE_KEY,JSON.stringify(readSaves().filter(s=>s.id!==id)));openMenu()}catch(e){toast('Не вдалося видалити збереження.')}}
 function showHeroSelection(){let out='<h2>Нова пригода!</h2><p>Хто сьогодні розплутуватиме таємницю зниклого чайника?</p><div class="hero-grid">';heroes.forEach(h=>{out+='<button class="hero-card" data-hero="'+h.id+'"><span class="face">'+h.face+'</span>'+h.name+'</button>'});out+='</div><button class="panel-btn" id="cancel-new-game">Повернутися</button>';showPanel(out);el('panel-content').querySelectorAll('[data-hero]').forEach(b=>b.addEventListener('click',()=>begin(b.dataset.hero)));el('cancel-new-game').addEventListener('click',closePanel)}
 function restartGame(){if(state.hero){showPanel('<h2>Почати спочатку?</h2><p>Поточний прогрес залишиться в збереженнях. Обери нового героя, щоб почати спочатку.</p><button class="panel-btn danger" onclick="showHeroSelection()">Так, почати нову гру</button><button class="panel-btn" onclick="closePanel()">Скасувати</button>');return}showHeroSelection()}
-function toast(msg){el('toast').textContent=msg;el('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el('toast').style.display='none',2200)}
-function continueAuto(){try{const saved=JSON.parse(localStorage.getItem(AUTO_KEY)||'null');if(saved&&saved.state){state=saved.state;closePanel();render(state.scene,false);toast('Продовжуємо з останнього моменту!')}else startScreen()}catch(e){startScreen()}}
+function toast(msg){el('toast').textContent=msg;el('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el('toast').style.display='none',2600)}
+function handleAndroidBack(){if(el('overlay').style.display==='block'){closePanel();return true}openMenu();return true}
+function continueAuto(){try{const saved=JSON.parse(localStorage.getItem(AUTO_KEY)||'null');if(saved&&saved.state&&sceneData[saved.state.scene]&&heroes.some(h=>h.id===saved.state.hero)){state=saved.state;closePanel();render(state.scene,false);toast('Продовжуємо з останнього моменту!')}else{toast('Автозбереження не знайдено або воно пошкоджене.');startScreen()}}catch(e){toast('Не вдалося відкрити автозбереження.');startScreen()}}
 function startScreen(){const auto=(()=>{try{return JSON.parse(localStorage.getItem(AUTO_KEY)||'null')}catch(e){return null}})();let out='<h2>🌙 Blackout-Quest</h2><p><b>Зник чайник Баби Галі!</b> Маленьке містечко, велика пригода й купа кумедних неприємностей. Рішення змінюють події. Тут можна досліджувати, збирати речі та міняти героя на ходу.</p>';if(auto&&auto.state&&auto.state.hero)out+='<button class="panel-btn" onclick="continueAuto()">▶ Продовжити останню гру</button>';out+='<button class="panel-btn" onclick="restartGame()">🎮 Нова гра</button><button class="panel-btn" onclick="openMenu()">📂 Збереження</button>';showPanel(out)}
 el('overlay').addEventListener('click',e=>{if(e.target===el('overlay'))closePanel()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(el('overlay').style.display==='block')closePanel();else openMenu()}});
 startScreen();
 </script>
 </body>
