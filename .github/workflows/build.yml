@@ -15,6 +15,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Validate game JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No JavaScript block found in index.html")
+          Path("/tmp/blackout-quest.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/blackout-quest.js
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
