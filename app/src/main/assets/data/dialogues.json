@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "dialogues": [
+    {
+      "id": "galya_yard_intro",
+      "scene": "yard",
+      "speaker": "galya",
+      "lines": [
+        {
+          "voiceKey": "act1_yard_galya_01",
+          "text": "Ой лишенько! Мій чайник пропав! Хто ж тепер борщ грітиме?",
+          "choices": [
+            {
+              "text": "Допомогти знайти чайник",
+              "next": "galya_clues"
+            },
+            {
+              "text": "Спитати про сліди",
+              "next": "galya_tracks"
+            },
+            {
+              "text": "Запропонувати чаю без чайника",
+              "next": "galya_joke"
+            }
+          ]
+        },
+        {
+          "id": "galya_clues",
+          "voiceKey": "act1_yard_galya_02",
+          "text": "Бачила сліди до сараю. А біля хвіртки щось блиснуло.",
+          "choices": [
+            {
+              "text": "Іду до сараю",
+              "next": "end"
+            },
+            {
+              "text": "Оглянути хвіртку",
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "galya_tracks",
+          "voiceKey": "act1_yard_galya_03",
+          "text": "Сліди здоровенні. Або злодій велетень, або хтось у моїх чоботях.",
+          "choices": [
+            {
+              "text": "Перевірити сарай",
+              "next": "end"
+            }
+          ]
+        },
+        {
+          "id": "galya_joke",
+          "voiceKey": "act1_yard_galya_04",
+          "text": "Без чайника? Та це вже не пригода, а катастрофа районного масштабу!",
+          "choices": [
+            {
+              "text": "Добре, шукаємо!",
+              "next": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frog_philosopher",
+      "scene": "collector",
+      "speaker": "frog",
+      "lines": [
+        {
+          "voiceKey": "act2_collector_frog_01",
+          "text": "Ква. Якщо шлях здається темним, можливо, ти просто жаба не того колодязя шукаєш.",
+          "choices": [
+            {
+              "text": "Попросити загадку",
+              "next": "frog_riddle"
+            },
+            {
+              "text": "Запитати дорогу",
+              "next": "frog_route"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
