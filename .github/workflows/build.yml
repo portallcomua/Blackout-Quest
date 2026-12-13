@@ -15,18 +15,24 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Validate game JavaScript
+      - name: Validate all game JavaScript
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
-          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.IGNORECASE)
+          import subprocess
+          assets = Path("app/src/main/assets")
+          html = (assets / "index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, re.IGNORECASE)
           if not scripts:
               raise SystemExit("No JavaScript block found in index.html")
-          Path("/tmp/blackout-quest.js").write_text("\n".join(scripts), encoding="utf-8")
+          inline = Path("/tmp/blackout-quest-inline.js")
+          inline.write_text("\\n".join(scripts), encoding="utf-8")
+          files = sorted(assets.rglob("*.js")) + [inline]
+          for path in files:
+              print(f"Checking JavaScript: {path}")
+              subprocess.run(["node", "--check", str(path)], check=True)
           PY
-          node --check /tmp/blackout-quest.js
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
